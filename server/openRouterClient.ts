@@ -1,4 +1,4 @@
-import type { OrchestrationBrain, PlanPatch } from '../src/domain/orchestration'
+import type { OrchestrationBrain, PlanPatch } from '../src/domain/orchestration.js'
 
 type OpenRouterResult<T> =
   | {
@@ -12,6 +12,8 @@ type OpenRouterResult<T> =
 
 const openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions'
 const openRouterTimeoutMs = 12000
+const openRouterReferer = process.env.OPENROUTER_HTTP_REFERER || 'http://127.0.0.1:5173'
+const openRouterTitle = process.env.OPENROUTER_APP_TITLE || 'Voice floorplan studio'
 
 const brainSchema = {
   type: 'object',
@@ -172,8 +174,8 @@ async function requestOpenRouterJson<T>({
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'http://127.0.0.1:5173',
-        'X-OpenRouter-Title': 'Voice floorplan studio',
+        'HTTP-Referer': openRouterReferer,
+        'X-OpenRouter-Title': openRouterTitle,
       },
       signal: AbortSignal.timeout(openRouterTimeoutMs),
       body: JSON.stringify({

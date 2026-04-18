@@ -21,6 +21,12 @@ function positiveInt(value: string | undefined, fallback: number): number {
 }
 
 const appEnv = process.env.CAD_APP_ENV === 'production' ? 'production' : 'development'
+const cookieSameSite =
+  process.env.CAD_SESSION_SAME_SITE === 'strict'
+    ? ('strict' as const)
+    : process.env.CAD_SESSION_SAME_SITE === 'none'
+      ? ('none' as const)
+      : ('lax' as const)
 
 export const config = {
   appEnv,
@@ -30,10 +36,11 @@ export const config = {
   bodyLimit: process.env.CAD_BODY_LIMIT || '2mb',
   cookieName: process.env.CAD_SESSION_COOKIE_NAME || 'cad_session',
   cookieSecure: appEnv === 'production',
-  cookieSameSite: appEnv === 'production' ? ('none' as const) : ('lax' as const),
+  cookieSameSite,
   sessionTtlDays: positiveInt(process.env.CAD_SESSION_TTL_DAYS, 14),
   openRouterModel: process.env.OPENROUTER_MODEL || 'openai/gpt-5.2',
   databaseFile: process.env.CAD_DB_PATH || path.resolve(process.cwd(), 'server-data', 'cad-app.db'),
+  databaseUrl: process.env.DATABASE_URL || process.env.POSTGRES_URL || '',
 }
 
 export type AppConfig = typeof config

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AppError } from './http'
-import { combinePromptWithClarifications, countPromptWords, deriveProjectTitle, generateRequestSchema, parseOrThrow, promptWordLimit } from './validation'
+import { AppError } from './http.js'
+import { combinePromptWithClarifications, countPromptWords, deriveProjectTitle, generateRequestSchema, parseOrThrow, promptWordLimit } from './validation.js'
 
 describe('validation helpers', () => {
   it('counts prompt words', () => {

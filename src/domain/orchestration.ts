@@ -1,4 +1,4 @@
-import type { AnswerMap, Floorplan, PlanningTask, SceneGraphEdge, SceneGraphNode, ValidationMessage } from './floorplan'
+import type { AnswerMap, Floorplan, PlanningTask, SceneGraphEdge, SceneGraphNode, ValidationMessage } from './floorplan.js'
 
 export type LayoutConstraintKind =
   | 'inside-room'

@@ -1,4 +1,4 @@
-import { floorplanToDxf } from '../src/domain/dxfExport'
+import { floorplanToDxf } from '../src/domain/dxfExport.js'
 import {
   applyIterationToAnswers,
   examplePrompt,
@@ -6,7 +6,7 @@ import {
   type AnswerMap,
   type Floorplan,
   type PlanningTask,
-} from '../src/domain/floorplan'
+} from '../src/domain/floorplan.js'
 import {
   validationMessagesToIssues,
   type AiGenerateResponse,
@@ -16,8 +16,8 @@ import {
   type PlacementTask,
   type PlanPatch,
   type ValidationIssue,
-} from '../src/domain/orchestration'
-import { callOpenRouterBrain, callOpenRouterPatch } from './openRouterClient'
+} from '../src/domain/orchestration.js'
+import { callOpenRouterBrain, callOpenRouterPatch } from './openRouterClient.js'
 
 type BrainResult = {
   source: 'openrouter' | 'fallback'

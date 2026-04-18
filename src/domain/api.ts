@@ -1,5 +1,5 @@
-import type { AnswerMap } from './floorplan'
-import type { AiGenerateResponse, AiIterateResponse } from './orchestration'
+import type { AnswerMap } from './floorplan.js'
+import type { AiGenerateResponse, AiIterateResponse } from './orchestration.js'
 
 export type AuthUser = {
   id: string

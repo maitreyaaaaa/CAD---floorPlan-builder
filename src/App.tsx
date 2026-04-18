@@ -137,12 +137,22 @@ function App() {
   const roomSchedule = useMemo(() => (plan ? getRoomSchedule(plan) : []), [plan])
   const dxfContents = useMemo(() => (ready && plan ? floorplanToDxf(plan) : ''), [plan, ready])
   const dxfDownload = useMemo(
-    () => (ready && dxfContents ? toDataUrl('application/dxf', dxfContents) : ''),
-    [dxfContents, ready],
+    () =>
+      currentProjectId
+        ? `/api/projects/${currentProjectId}/exports/dxf`
+        : ready && dxfContents
+          ? toDataUrl('application/dxf', dxfContents)
+          : '',
+    [currentProjectId, dxfContents, ready],
   )
   const jsonDownload = useMemo(
-    () => (plan ? toDataUrl('application/json', JSON.stringify(plan, null, 2)) : ''),
-    [plan],
+    () =>
+      currentProjectId
+        ? `/api/projects/${currentProjectId}/exports/json`
+        : plan
+          ? toDataUrl('application/json', JSON.stringify(plan, null, 2))
+          : '',
+    [currentProjectId, plan],
   )
 
   const selectedObject = useMemo(() => {

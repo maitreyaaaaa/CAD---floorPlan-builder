@@ -1361,7 +1361,7 @@ function parseInchesOrFeet(text: string, keywords: string[]): string {
   const localKeywordIndex = index - Math.max(0, index - 36)
   const matches = Array.from(slice.matchAll(/(\d+(?:\.\d+)?)\s*(inch|inches|ft|feet|foot|')?/g))
   const before = matches.filter((item) => item.index !== undefined && item.index <= localKeywordIndex)
-  const match = before.at(-1) ?? matches[0]
+  const match = before[before.length - 1] ?? matches[0]
   if (!match) {
     return ''
   }

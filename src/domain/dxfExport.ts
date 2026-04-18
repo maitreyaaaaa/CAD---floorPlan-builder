@@ -1,6 +1,6 @@
 import { DxfWriter, point3d } from '@tarikjabiri/dxf'
-import type { DimensionLine, Floorplan, PlanObject } from './floorplan'
-import { formatFeet, labelFitsObject, textScaleForObject } from './floorplan'
+import type { DimensionLine, Floorplan, PlanObject } from './floorplan.js'
+import { formatFeet, labelFitsObject, textScaleForObject } from './floorplan.js'
 
 const LAYERS = {
   walls: 'A-WALL',

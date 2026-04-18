@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { examplePrompt, generateFloorplan, type PlanObject, type WallSegment } from './floorplan'
+import { examplePrompt, generateFloorplan, type PlanObject, type WallSegment } from './floorplan.js'
 
 const furnitureTypes = new Set(['bed', 'nightstand', 'table', 'chair', 'sofa', 'desk', 'wardrobe', 'stairs', 'tv'])
 

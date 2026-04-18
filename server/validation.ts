@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AppError } from './http'
+import { AppError } from './http.js'
 
 export const promptWordLimit = 4000
 

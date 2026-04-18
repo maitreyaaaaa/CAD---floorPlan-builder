@@ -2,8 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import Database from 'better-sqlite3'
-import type { AnswerMap, Floorplan } from '../src/domain/floorplan'
-import type { AiGenerateResponse, AiIterateResponse } from '../src/domain/orchestration'
+import type { AnswerMap, Floorplan } from '../src/domain/floorplan.js'
+import type { AiGenerateResponse, AiIterateResponse } from '../src/domain/orchestration.js'
 
 export type UserRecord = {
   id: string
@@ -36,6 +36,22 @@ export type SavedPlanVersion = {
   command?: string
   result: AiGenerateResponse
   createdAt: string
+}
+
+export type ExportArtifactRecord = {
+  id: string
+  planVersionId: string
+  kind: string
+  filename: string
+  contentType: string
+  contentText: string
+  createdAt: string
+}
+
+export type RateLimitDecision = {
+  allowed: boolean
+  remaining: number
+  retryAfterSeconds: number
 }
 
 function nowIso(): string {
@@ -170,6 +186,15 @@ export class AppStore {
         event_type TEXT NOT NULL,
         details_json TEXT NOT NULL,
         created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS rate_limit_buckets (
+        scope TEXT NOT NULL,
+        subject_key TEXT NOT NULL,
+        bucket_start TEXT NOT NULL,
+        count INTEGER NOT NULL,
+        expires_at TEXT NOT NULL,
+        PRIMARY KEY (scope, subject_key, bucket_start)
       );
     `)
   }
@@ -599,5 +624,92 @@ export class AppStore {
     }
 
     return { project, version }
+  }
+
+  getLatestExportArtifact(userId: string, projectId: string, kind: string): ExportArtifactRecord | null {
+    const project = this.getProjectSummaryForUser(userId, projectId)
+    if (!project) {
+      return null
+    }
+
+    const row = this.db
+      .prepare(
+        `SELECT
+          ea.id,
+          ea.plan_version_id,
+          ea.kind,
+          ea.filename,
+          ea.content_type,
+          ea.content_text,
+          ea.created_at
+         FROM export_artifacts ea
+         JOIN plan_versions pv ON pv.id = ea.plan_version_id
+         WHERE pv.project_id = ? AND ea.kind = ?
+         ORDER BY ea.created_at DESC
+         LIMIT 1`,
+      )
+      .get(projectId, kind) as
+      | {
+          id: string
+          plan_version_id: string
+          kind: string
+          filename: string
+          content_type: string
+          content_text: string
+          created_at: string
+        }
+      | undefined
+
+    if (!row) {
+      return null
+    }
+
+    return {
+      id: row.id,
+      planVersionId: row.plan_version_id,
+      kind: row.kind,
+      filename: row.filename,
+      contentType: row.content_type,
+      contentText: row.content_text,
+      createdAt: row.created_at,
+    }
+  }
+
+  consumeRateLimit(input: {
+    scope: string
+    subjectKey: string
+    windowMs: number
+    max: number
+    now?: Date
+  }): RateLimitDecision {
+    const now = input.now ?? new Date()
+    const bucketStart = new Date(Math.floor(now.getTime() / input.windowMs) * input.windowMs).toISOString()
+    const retryAfterSeconds = Math.max(1, Math.ceil((Date.parse(bucketStart) + input.windowMs - now.getTime()) / 1000))
+    const expiresAt = new Date(Date.parse(bucketStart) + input.windowMs * 2).toISOString()
+
+    this.db.prepare('DELETE FROM rate_limit_buckets WHERE expires_at <= ?').run(now.toISOString())
+    this.db
+      .prepare(
+        `INSERT INTO rate_limit_buckets (scope, subject_key, bucket_start, count, expires_at)
+         VALUES (?, ?, ?, 1, ?)
+         ON CONFLICT (scope, subject_key, bucket_start)
+         DO UPDATE SET count = rate_limit_buckets.count + 1, expires_at = excluded.expires_at`,
+      )
+      .run(input.scope, input.subjectKey, bucketStart, expiresAt)
+
+    const row = this.db
+      .prepare(
+        `SELECT count
+         FROM rate_limit_buckets
+         WHERE scope = ? AND subject_key = ? AND bucket_start = ?`,
+      )
+      .get(input.scope, input.subjectKey, bucketStart) as { count: number } | undefined
+
+    const count = row?.count ?? 0
+    return {
+      allowed: count <= input.max,
+      remaining: Math.max(0, input.max - count),
+      retryAfterSeconds,
+    }
   }
 }
