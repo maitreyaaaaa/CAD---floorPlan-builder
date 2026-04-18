@@ -5,16 +5,13 @@
   "outputDirectory": "dist",
   "functions": {
     "api/ai/generate.ts": {
-      "maxDuration": 60,
-      "memory": 1024
+      "maxDuration": 60
     },
     "api/ai/iterate.ts": {
-      "maxDuration": 60,
-      "memory": 1024
+      "maxDuration": 60
     },
     "api/**/*.ts": {
-      "maxDuration": 15,
-      "memory": 512
+      "maxDuration": 15
     }
   }
 }
