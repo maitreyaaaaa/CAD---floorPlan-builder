@@ -657,6 +657,7 @@ function App() {
             planStats={planStats}
             activeQuestionLabel={activeLocalQuestion ? plainQuestionLabel(activeLocalQuestion) : activeAgentQuestion}
             aiStatus={aiStatus}
+            onUseTemplate={submitPrompt}
           />
         )}
       </section>
@@ -848,6 +849,7 @@ function ChatWorkspace({
   planStats,
   activeQuestionLabel,
   aiStatus,
+  onUseTemplate,
 }: {
   hasPrompt: boolean
   submittedPrompt: string
@@ -855,6 +857,7 @@ function ChatWorkspace({
   planStats: { roomCount: number; doorCount: number; windowCount: number } | null
   activeQuestionLabel: string | null
   aiStatus: string
+  onUseTemplate: (prompt: string) => void
 }) {
   if (!hasPrompt) {
     return (
@@ -866,6 +869,7 @@ function ChatWorkspace({
             Describe the layout in plain words. I will ask only the missing details, one at a
             time.
           </p>
+          <TemplateGallery onUseTemplate={onUseTemplate} />
         </div>
       </div>
     )
@@ -965,6 +969,8 @@ function PlanWorkspace({
         </div>
       </div>
 
+      <ExportPreview plan={plan} dxfDownload={dxfDownload} jsonDownload={jsonDownload} />
+
       <div className="history-strip" aria-label="Recent chat context">
         {threadMessages.slice(-4).map((message) => (
           <div key={message.id} className={`history-chip ${message.role}`}>
@@ -997,6 +1003,84 @@ function PlanWorkspace({
         )}
       </div>
     </div>
+  )
+}
+
+const floorplanTemplates = [
+  {
+    title: '2BHK apartment',
+    prompt: 'Create a compact 2 bedroom apartment with 2 bathrooms, an open kitchen, living room, balcony, wardrobes, and clear room dimensions.',
+    meta: 'Residential / 850 sq ft',
+  },
+  {
+    title: 'Retail shop',
+    prompt: 'Create a small retail store with display shelves, checkout counter, storage room, staff washroom, entry path, and customer circulation space.',
+    meta: 'Commercial / 600 sq ft',
+  },
+  {
+    title: 'Startup office',
+    prompt: 'Create an office floor plan with 12 desks, 1 meeting room, pantry, reception, quiet booth, storage, and marked doors and windows.',
+    meta: 'Workspace / 1200 sq ft',
+  },
+]
+
+function TemplateGallery({ onUseTemplate }: { onUseTemplate: (prompt: string) => void }) {
+  return (
+    <div className="template-gallery" aria-label="Floorplan templates">
+      {floorplanTemplates.map((template) => (
+        <button
+          key={template.title}
+          type="button"
+          className="template-card"
+          onClick={() => onUseTemplate(template.prompt)}
+        >
+          <span className="summary-label">{template.meta}</span>
+          <strong>{template.title}</strong>
+          <p>{template.prompt}</p>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function ExportPreview({
+  plan,
+  dxfDownload,
+  jsonDownload,
+}: {
+  plan: Floorplan
+  dxfDownload: string
+  jsonDownload: string
+}) {
+  const rooms = getRoomSchedule(plan).filter((room) => room.id !== 'house')
+  const totalArea = Math.round(
+    rooms.reduce((sum, room) => sum + room.width * room.depth, 0),
+  )
+
+  return (
+    <section className="export-preview" aria-label="Export preview">
+      <div>
+        <span className="summary-label">Export preview</span>
+        <h3>Ready package</h3>
+        <p>
+          Includes the generated drawing, room schedule, selected view labels, and the raw scene graph for later editing.
+        </p>
+      </div>
+      <div className="export-preview-grid">
+        <span>{rooms.length} rooms</span>
+        <span>{totalArea.toLocaleString()} sq ft estimated</span>
+        <span>{plan.objects.filter((object) => object.type === 'door').length} doors</span>
+        <span>{plan.objects.filter((object) => object.type === 'window').length} windows</span>
+      </div>
+      <div className="plan-actions">
+        <a className={`download-link ${dxfDownload ? '' : 'disabled'}`} href={dxfDownload || undefined} download="floorplan-preview.dxf">
+          Preview DXF
+        </a>
+        <a className={`download-link ${jsonDownload ? '' : 'disabled'}`} href={jsonDownload || undefined} download="floorplan-preview.json">
+          Preview JSON
+        </a>
+      </div>
+    </section>
   )
 }
 

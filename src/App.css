@@ -216,6 +216,36 @@ h3 {
   gap: 14px;
 }
 
+.template-gallery {
+  width: min(900px, 100%);
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.template-card {
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+.template-card strong {
+  color: var(--text-strong);
+}
+
+.template-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .thread {
   display: grid;
   gap: 16px;
@@ -295,6 +325,40 @@ h3 {
   justify-content: space-between;
   flex-wrap: wrap;
   padding: 10px 12px;
+}
+
+.export-preview {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 14px;
+}
+
+.export-preview p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.export-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.export-preview-grid span {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 10px;
 }
 
 .view-switcher,
@@ -687,6 +751,11 @@ button:focus-visible,
   .plan-stage {
     padding-inline: 14px;
   }
+
+  .template-gallery,
+  .export-preview {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
@@ -707,8 +776,10 @@ button:focus-visible,
   }
 
   .question-form,
-  .plan-actions {
+  .plan-actions,
+  .export-preview-grid {
     width: 100%;
+    grid-template-columns: 1fr;
     flex-direction: column;
     align-items: stretch;
   }
